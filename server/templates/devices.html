@@ -1,0 +1,28 @@
+{{define "content"}}
+{{if .Token}}
+<div class="token">
+<div><strong>{{.TokenFor}}</strong><br><code id="tok">{{.Token}}</code></div>
+<button class="iconbtn" id="copy" title="Copy" aria-label="Copy token">{{template "i-copy"}}</button>
+</div>
+<script>document.getElementById("copy").onclick=()=>navigator.clipboard.writeText(document.getElementById("tok").textContent)</script>
+{{end}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<form class="add" method="post" action="/devices">
+<input name="name" placeholder="New device" aria-label="Device name" required>
+<button class="primary">{{template "i-plus"}}Add</button>
+</form>
+{{range .Devices}}
+<div class="row">
+<div class="main">
+<span class="title">{{.Name}}{{if not .Active}}<span class="tag">revoked</span>{{end}}</span>
+<div class="host">{{.Count}} visits{{if .LastSeen}} · {{.LastSeen}}{{end}}{{if .Ext}} · v{{.Ext}}{{end}}</div>
+</div>
+<div class="tools">
+<form method="post" action="/devices/{{.ID}}/token"><button class="iconbtn" title="New token" aria-label="New token">{{template "i-refresh"}}</button></form>
+{{if .Active}}<form method="post" action="/devices/{{.ID}}/revoke"><button class="iconbtn bad" title="Revoke" aria-label="Revoke">{{template "i-ban"}}</button></form>{{end}}
+</div>
+</div>
+{{else}}
+<div class="empty">{{template "i-laptop"}}No devices</div>
+{{end}}
+{{end}}

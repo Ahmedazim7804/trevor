@@ -1,0 +1,10 @@
+.env
+*.tmp
+History
+places.sqlite*
+docs/
+AGENTS.md
+.vscodedist/
+*.pem
+.vscode/
+dist/

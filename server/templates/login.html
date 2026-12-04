@@ -1,0 +1,9 @@
+{{define "content"}}
+<form class="card" method="post" action="/login">
+<div class="brand"><img src="/static/icon.svg" alt="">trevor</div>
+{{if .Error}}<p class="error" style="margin:0">{{.Error}}</p>{{end}}
+<label>Username <input name="user" autocomplete="username" autofocus required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button class="primary">Log in</button>
+</form>
+{{end}}

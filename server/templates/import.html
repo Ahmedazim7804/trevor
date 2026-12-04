@@ -1,0 +1,36 @@
+{{define "content"}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+{{if .Result}}
+<div class="stats">
+<div><b>{{.Result.Read}}</b><span>Read</span></div>
+<div><b>{{.Result.Added}}</b><span>Added</span></div>
+<div><b>{{.Result.Skipped}}</b><span>Skipped</span></div>
+</div>
+{{if .Result.Oldest}}<p class="range">{{.Result.Oldest}} → {{.Result.Newest}}</p>{{end}}
+{{end}}
+{{if .Devices}}
+<form class="card wide" method="post" action="/import" enctype="multipart/form-data">
+<label>Device
+<select name="device" required>
+{{range .Devices}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+</select>
+</label>
+<label>History or places.sqlite <input type="file" name="file" required></label>
+<button class="primary">{{template "i-upload"}}Import</button>
+<details>
+<summary>Where is the file?</summary>
+<dl class="paths">
+<dt>Chrome · Linux</dt><dd><code>~/.config/google-chrome/Default/History</code></dd>
+<dt>Chrome · macOS</dt><dd><code>~/Library/Application Support/Google/Chrome/Default/History</code></dd>
+<dt>Chrome · Windows</dt><dd><code>%LOCALAPPDATA%\Google\Chrome\User Data\Default\History</code></dd>
+<dt>Firefox · Linux</dt><dd><code>~/.mozilla/firefox/&lt;profile&gt;/places.sqlite</code></dd>
+<dt>Firefox · macOS</dt><dd><code>~/Library/Application Support/Firefox/Profiles/&lt;profile&gt;/places.sqlite</code></dd>
+<dt>Firefox · Windows</dt><dd><code>%APPDATA%\Mozilla\Firefox\Profiles\&lt;profile&gt;\places.sqlite</code></dd>
+</dl>
+<p>Close the browser and copy the file first.</p>
+</details>
+</form>
+{{else}}
+<div class="empty">{{template "i-laptop"}}Add a device first</div>
+{{end}}
+{{end}}

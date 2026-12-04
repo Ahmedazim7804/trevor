@@ -1,0 +1,18 @@
+services:
+  trevor:
+    build: ./server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      TREVOR_USER: ${TREVOR_USER}
+      TREVOR_PASSWORD: ${TREVOR_PASSWORD}
+      TZ: ${TZ}
+    mem_limit: 256m
+    volumes:
+      - trevor-data:/data
+
+volumes:
+  trevor-data:

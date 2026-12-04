@@ -1,0 +1,38 @@
+{{define "content"}}
+<form class="search" method="get" action="/">
+{{template "i-search"}}
+<input name="q" value="{{.Q}}" placeholder="Search" type="search" aria-label="Search" autofocus>
+</form>
+{{if .Search}}
+{{range .Rows}}
+<div class="row">
+<span class="clock date">{{.Short}}</span>
+<div class="main">
+<a class="title" href="{{.URL}}" rel="noreferrer" title="{{.URL}}">{{if .Title}}{{.Title}}{{else}}{{.URL}}{{end}}</a>
+<div class="host">{{.Host}}</div>
+</div>
+{{if gt .Count 1}}<span class="count">×{{.Count}}</span>{{end}}
+<a class="iconbtn bad" href="/delete?url={{.URL}}" title="Delete" aria-label="Delete">{{template "i-trash"}}</a>
+</div>
+{{else}}
+<div class="empty">{{template "i-search"}}Nothing found</div>
+{{end}}
+{{else}}
+{{range .Days}}
+<h2>{{.Label}}</h2>
+{{range .Rows}}
+<div class="row">
+<span class="clock">{{.Clock}}</span>
+<div class="main">
+<a class="title" href="{{.URL}}" rel="noreferrer" title="{{.URL}}">{{if .Title}}{{.Title}}{{else}}{{.URL}}{{end}}</a>
+<div class="host">{{.Host}}</div>
+</div>
+<a class="iconbtn bad" href="/delete?url={{.URL}}" title="Delete" aria-label="Delete">{{template "i-trash"}}</a>
+</div>
+{{end}}
+{{else}}
+<div class="empty">{{template "i-history"}}No history yet</div>
+{{end}}
+{{end}}
+{{if .Next}}<div class="more"><a class="button" href="/?q={{.Q}}&before={{.Next}}">{{template "i-down"}}Older</a></div>{{end}}
+{{end}}

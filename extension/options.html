@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trevor</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body { display: grid; place-items: start center; padding: 72px 16px; font-size: 15px; }
+main { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.brand { font-size: 18px; margin-bottom: 20px; }
+.brand img { width: 28px; height: 28px; }
+label { display: block; font-weight: 600; margin-bottom: 14px; }
+.field { position: relative; margin-top: 6px; }
+input { width: 100%; font: inherit; font-weight: 400; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+.field input { padding-right: 40px; }
+.field button { position: absolute; right: 4px; top: 4px; }
+#save { width: 100%; margin-top: 6px; }
+#message { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; min-height: 20px; }
+#message.ok { color: var(--ok); }
+#message.bad { color: var(--danger); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="icons/icon.svg" alt="">trevor</div>
+  <label>Server <div class="field"><input id="server" type="url" placeholder="https://history.example.com" autocomplete="off" spellcheck="false"></div></label>
+  <label>Token <div class="field"><input id="token" type="password" autocomplete="off" spellcheck="false"><button class="icon" id="reveal" type="button" title="Show token" aria-label="Show token"><svg class="i" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+  <button class="primary" id="save">Save</button>
+  <p id="message"></p>
+</main>
+<script src="options.js"></script>
+</body>
+</html>
