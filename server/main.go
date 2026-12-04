@@ -107,6 +107,7 @@ func (a *app) routes() http.Handler {
 	api := http.NewServeMux()
 	api.HandleFunc("POST /api/visits", a.apiAuth(a.pushVisits))
 	api.HandleFunc("GET /api/whoami", a.apiAuth(a.whoami))
+	api.HandleFunc("GET /api/visits", a.basicAuth(a.listAPI))
 
 	root := http.NewServeMux()
 	root.Handle("/api/", cors(api))

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -124,4 +125,59 @@ func (a *app) storeVisits(deviceID int64, visits []pushedVisit) (pushResult, err
 		}
 	}
 	return res, tx.Commit()
+}
+
+type visitJSON struct {
+	URL       string `json:"url"`
+	Title     string `json:"title"`
+	VisitedAt int64  `json:"visited_at"`
+	Count     int    `json:"count,omitempty"`
+}
+
+func (a *app) basicAuth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, pass, ok := r.BasicAuth()
+		userOK, passOK := same(user, a.user), same(pass, a.pass)
+		if !ok || !userOK || !passOK {
+			time.Sleep(time.Second)
+			w.Header().Set("WWW-Authenticate", `Basic realm="trevor"`)
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		next(w, r)
+	}
+}
+
+func (a *app) listAPI(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	before := r.URL.Query().Get("before")
+	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
+	if err != nil || limit < 1 || limit > 1000 {
+		limit = pageSize
+	}
+	var rows []visitRow
+	if q == "" {
+		rows, err = a.listVisits(before, limit)
+	} else {
+		rows, err = a.searchVisits(q, before, limit)
+	}
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+	next := ""
+	if len(rows) > limit {
+		rows = rows[:limit]
+		last := rows[len(rows)-1]
+		next = strconv.FormatInt(last.At, 10) + ":" + last.Key
+	}
+	out := make([]visitJSON, 0, len(rows))
+	for _, v := range rows {
+		item := visitJSON{URL: v.URL, Title: v.Title, VisitedAt: v.At}
+		if q != "" {
+			item.Count = v.Count
+		}
+		out = append(out, item)
+	}
+	json.NewEncoder(w).Encode(map[string]any{"visits": out, "next": next})
 }

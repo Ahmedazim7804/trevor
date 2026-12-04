@@ -76,7 +76,7 @@ func parseCursor(before string) (at int64, rest string, ok bool) {
 	return at, rest, found && err == nil
 }
 
-func (a *app) listVisits(before string) ([]visitRow, error) {
+func (a *app) listVisits(before string, limit int) ([]visitRow, error) {
 	query := "SELECT id, url, title, visited_at FROM visits"
 	var args []any
 	if at, rest, ok := parseCursor(before); ok {
@@ -85,7 +85,7 @@ func (a *app) listVisits(before string) ([]visitRow, error) {
 		args = append(args, at, at, id)
 	}
 	query += " ORDER BY visited_at DESC, id DESC LIMIT ?"
-	args = append(args, pageSize+1)
+	args = append(args, limit+1)
 	rows, err := a.db.Query(query, args...)
 	if err != nil {
 		return nil, err
@@ -104,7 +104,7 @@ func (a *app) listVisits(before string) ([]visitRow, error) {
 	return out, rows.Err()
 }
 
-func (a *app) searchVisits(q, before string) ([]visitRow, error) {
+func (a *app) searchVisits(q, before string, limit int) ([]visitRow, error) {
 	match, short := parseTerms(q)
 	var conds []string
 	var args []any
@@ -126,7 +126,7 @@ func (a *app) searchVisits(q, before string) ([]visitRow, error) {
 		args = append(args, at, at, rest)
 	}
 	query += " ORDER BY last DESC, url DESC LIMIT ?"
-	args = append(args, pageSize+1)
+	args = append(args, limit+1)
 	rows, err := a.db.Query(query, args...)
 	if err != nil {
 		return nil, err
@@ -170,9 +170,9 @@ func (a *app) history(w http.ResponseWriter, r *http.Request) {
 	var rows []visitRow
 	var err error
 	if q == "" {
-		rows, err = a.listVisits(before)
+		rows, err = a.listVisits(before, pageSize)
 	} else {
-		rows, err = a.searchVisits(q, before)
+		rows, err = a.searchVisits(q, before, pageSize)
 	}
 	if err != nil {
 		slog.Error("history", "err", err)
